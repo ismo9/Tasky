@@ -1,0 +1,21 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      SA_PASSWORD: "MyS3cureP@ssw0rd!"
+      ACCEPT_EULA: "Y"
+    ports:
+      - "11433:1433"
+  # healthcheck removed: sqlcmd not present in image
+  api:
+    build:
+      context: .
+      dockerfile: Tasky.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=TaskyDb;User=sa;Password=MyS3cureP@ssw0rd!;TrustServerCertificate=True;"
+    ports:
+      - "5000:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
